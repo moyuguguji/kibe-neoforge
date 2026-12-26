@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "enabled=true": { "model": "kibe:block/big_torch" },
+    "enabled=false": { "model": "kibe:block/big_torch_disabled" }
+  }
+}

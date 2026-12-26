@@ -1,0 +1,36 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.github.lucaargolo.kibe.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BiomeMixin",
+    "BlockRenderViewMixin",
+    "BucketItemAccessor",
+    "CraftingTableContainerMixin",
+    "EntityMixin",
+    "ExperienceOrbEntityAccessor",
+    "LivingEntityMixin",
+    "MobSpawnerLogicMixin",
+    "PlayerEntityMixin",
+    "RawShapedRecipeAccessor",
+    "RedstoneWireBlockMixin",
+    "ServerWorldMixin",
+    "ShapedRecipeMixin",
+    "SpawnHelperInvoker",
+    "SpawnRestrictionMixin",
+    "ThreadedAnvilChunkStorageMixin",
+    "WitherRoseBlockMixin"
+  ],
+  "client": [
+    "BipedEntityModelMixin",
+    "HeldItemRendererMixin",
+    "LivingEntityRendererMixin",
+    "PlayerEntityRendererMixin",
+    "WorldMixin",
+    "WorldRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
