@@ -46,6 +46,9 @@ class ModConfig {
 
         val xpTankDrinkOnRightClick: Boolean
             get() = readOrDefault(SPEC_HOLDERS.xpTankDrinkOnRightClick, true)
+
+        val preventXpBonusExploit: Boolean
+            get() = readOrDefault(SPEC_HOLDERS.preventXpBonusExploit, true)
     }
 
     class ChunkLoaderModule {
@@ -72,60 +75,84 @@ class ModConfig {
         val maxRingsPerPlayer: ModConfigSpec.IntValue
         val bigTorchBlocksSpawnerMobs: ModConfigSpec.BooleanValue
         val xpTankDrinkOnRightClick: ModConfigSpec.BooleanValue
+        val preventXpBonusExploit: ModConfigSpec.BooleanValue
 
         val checkForPlayer: ModConfigSpec.BooleanValue
         val maxPerPlayer: ModConfigSpec.IntValue
         val maxOfflineTime: ModConfigSpec.LongValue
 
         init {
-            builder.comment("Miscellaneous settings").push("miscellaneous")
+            builder.comment("Miscellaneous settings")
+                .translation("kibe.configuration.miscellaneous")
+                .push("miscellaneous")
             tanksChangeLights = builder
                 .comment("Should fluid changing inside tanks update the block's luminance.")
+                .translation("kibe.configuration.tanksChangeLights")
                 .define("tanksChangeLights", true)
             cursedDirtMobCap = builder
                 .comment("How many mobs can the Cursed Dirt spawn in a chunk.")
+                .translation("kibe.configuration.cursedDirtMobCap")
                 .defineInRange("cursedDirtMobCap", 25, 0, 1000)
             cursedDirtDenyList = builder
                 .comment("Entity IDs that aren't allowed to spawn on Cursed Dirt.")
+                .translation("kibe.configuration.cursedDirtDenyList")
                 .defineListAllowEmpty("cursedDirtDenyList", emptyList(), { "" }) { it is String }
             xpDrainSpeedMultiplier = builder
                 .comment("The XP Drain speed multiplier.")
+                .translation("kibe.configuration.xpDrainSpeedMultiplier")
                 .defineInRange("xpDrainSpeedMultiplier", 1.0, 0.0, 100.0)
             xpShowerSpeedMultiplier = builder
                 .comment("The XP Shower speed multiplier.")
+                .translation("kibe.configuration.xpShowerSpeedMultiplier")
                 .defineInRange("xpShowerSpeedMultiplier", 1.0, 0.0, 100.0)
             magnetRange = builder
                 .comment("The pull range of the Magnet in blocks.")
+                .translation("kibe.configuration.magnetRange")
                 .defineInRange("magnetRange", 8.0, 1.0, 64.0)
             gliderUnbreakable = builder
                 .comment("Whether gliders are unbreakable.")
+                .translation("kibe.configuration.gliderUnbreakable")
                 .define("gliderUnbreakable", true)
             gliderDurability = builder
                 .comment("Glider durability in ticks (36000 = 30 minutes).")
+                .translation("kibe.configuration.gliderDurability")
                 .defineInRange("gliderDurability", 36000, 1, Int.MAX_VALUE)
             lassoDenyList = builder
                 .comment("Entity IDs that aren't allowed to be captured by Lassos.")
+                .translation("kibe.configuration.lassoDenyList")
                 .defineListAllowEmpty("lassoDenyList", emptyList(), { "" }) { it is String }
             maxRingsPerPlayer = builder
                 .comment("Maximum active ability rings per player (-1 for unlimited).")
+                .translation("kibe.configuration.maxRingsPerPlayer")
                 .defineInRange("maxRingsPerPlayer", 1, -1, 64)
             bigTorchBlocksSpawnerMobs = builder
                 .comment("Whether the Big Torch also blocks mobs spawned by mob spawners.")
+                .translation("kibe.configuration.bigTorchBlocksSpawnerMobs")
                 .define("bigTorchBlocksSpawnerMobs", false)
             xpTankDrinkOnRightClick = builder
                 .comment("Whether right-clicking an XP-filled tank lets the player drink XP.")
+                .translation("kibe.configuration.xpTankDrinkOnRightClick")
                 .define("xpTankDrinkOnRightClick", true)
+            preventXpBonusExploit = builder
+                .comment("Prevent infinite XP loops when XP gain multipliers are active with XP Drain, XP Shower, XP Tank drinking, or Vacuum Hopper (keeps Mending working).")
+                .translation("kibe.configuration.preventXpBonusExploit")
+                .define("preventXpBonusExploit", true)
             builder.pop()
 
-            builder.comment("Chunk loader settings").push("chunk_loader")
+            builder.comment("Chunk loader settings")
+                .translation("kibe.configuration.chunk_loader")
+                .push("chunk_loader")
             checkForPlayer = builder
                 .comment("If enabled, chunk loaders will only work while their owner is online.")
+                .translation("kibe.configuration.checkForPlayer")
                 .define("checkForPlayer", false)
             maxPerPlayer = builder
                 .comment("Limits how many active chunk loaders a player may own (-1 for unlimited).")
+                .translation("kibe.configuration.maxPerPlayer")
                 .defineInRange("maxPerPlayer", -1, -1, 1024)
             maxOfflineTime = builder
                 .comment("Seconds before a chunk loader disables itself after its owner logs out (-1 to disable).")
+                .translation("kibe.configuration.maxOfflineTime")
                 .defineInRange("maxOfflineTime", -1L, -1L, Long.MAX_VALUE)
             builder.pop()
         }

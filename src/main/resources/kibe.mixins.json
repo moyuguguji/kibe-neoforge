@@ -10,6 +10,7 @@
     "CraftingTableContainerMixin",
     "EntityMixin",
     "ExperienceOrbEntityAccessor",
+    "ExperienceOrbEntityMixin",
     "LivingEntityMixin",
     "MobSpawnerLogicMixin",
     "PlayerEntityMixin",

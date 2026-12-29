@@ -23,7 +23,10 @@ import net.minecraft.util.math.BlockPos
 import net.minecraft.util.math.Box
 import net.minecraft.util.math.Direction
 import net.neoforged.api.distmarker.Dist
+import net.neoforged.fml.ModLoadingContext
 import net.neoforged.fml.common.Mod
+import net.neoforged.neoforge.client.gui.ConfigurationScreen
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory
 
 @Mod(value = KibeMod.MOD_ID, dist = [Dist.CLIENT])
 object KibeModClient {
@@ -46,6 +49,9 @@ object KibeModClient {
         EffectCompendium.initializeClient()
         KibeClientRegistry.initialize()
         KibeClientEvents.initialize()
+        ModLoadingContext.get().registerExtensionPoint(IConfigScreenFactory::class.java) {
+            IConfigScreenFactory { container, parent -> ConfigurationScreen(container, parent) }
+        }
     }
 
     private fun initClientHooks() {

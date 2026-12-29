@@ -22,6 +22,8 @@ class XpShowerBlockEntity(pos: BlockPos, state: BlockState): BlockEntity(BlockEn
     var tickDelay = 0
 
     companion object {
+        const val SHOWER_ORB_TAG = "kibe:from_shower"
+        const val SHOWER_BASE_XP_TAG = "kibe:base_xp"
 
         fun tick(world: World, pos: BlockPos, state: BlockState, blockEntity: XpShowerBlockEntity) {
             if (world.isClient || state[Properties.ENABLED]) return
@@ -54,6 +56,8 @@ class XpShowerBlockEntity(pos: BlockPos, state: BlockState): BlockEntity(BlockEn
                 val actualXp = actual.amount / XpUtils.MB_PER_XP
                 if (actualXp > 0) {
                     val entity = ExperienceOrbEntity(world, pos.x + 0.5, pos.y + 0.2, pos.z + 0.5, actualXp)
+                    entity.persistentData.putBoolean(SHOWER_ORB_TAG, true)
+                    entity.persistentData.putInt(SHOWER_BASE_XP_TAG, actualXp)
                     entity.move(MovementType.SELF, Vec3d.ZERO)
                     entity.setVelocity(0.0, -0.5, 0.0)
                     world.spawnEntity(entity)

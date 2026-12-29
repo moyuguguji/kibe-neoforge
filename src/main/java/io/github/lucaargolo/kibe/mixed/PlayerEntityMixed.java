@@ -9,4 +9,6 @@ public interface PlayerEntityMixed {
 
     List<Pair<ItemStack, Long>> kibe$getActiveRingsList();
 
+    void kibe$addRawExperience(int experience);
+
 }

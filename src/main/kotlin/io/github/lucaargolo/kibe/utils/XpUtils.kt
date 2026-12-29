@@ -3,6 +3,7 @@ package io.github.lucaargolo.kibe.utils
 import io.github.lucaargolo.kibe.KibeMod
 import io.github.lucaargolo.kibe.fluid.FluidCompendium
 import io.github.lucaargolo.kibe.fluid.miscellaneous.LiquidXpFluid
+import io.github.lucaargolo.kibe.mixed.PlayerEntityMixed
 import net.minecraft.entity.player.PlayerEntity
 import net.minecraft.sound.SoundCategory
 import net.minecraft.sound.SoundEvents
@@ -51,7 +52,11 @@ object XpUtils {
         val xpGained = convertMilibucketsToXp(actual.amount)
         if (xpGained <= 0) return ActionResult.FAIL
 
-        player.addExperience(xpGained)
+        if (KibeMod.CONFIG.miscellaneousModule.preventXpBonusExploit) {
+            (player as PlayerEntityMixed).`kibe$addRawExperience`(xpGained)
+        } else {
+            player.addExperience(xpGained)
+        }
         player.world.playSound(
             null,
             player.blockPos,

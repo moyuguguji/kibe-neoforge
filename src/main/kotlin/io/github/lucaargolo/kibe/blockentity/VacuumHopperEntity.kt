@@ -1,5 +1,6 @@
 package io.github.lucaargolo.kibe.blockentity
 
+import io.github.lucaargolo.kibe.KibeMod
 import io.github.lucaargolo.kibe.fluid.FluidCompendium
 import io.github.lucaargolo.kibe.mixin.ExperienceOrbEntityAccessor
 import io.github.lucaargolo.kibe.recipes.RecipeTypeCompendium
@@ -215,7 +216,13 @@ class VacuumHopperEntity(pos: BlockPos, state: BlockState): SyncableBlockEntity(
                 if (!world.isClient && distance < 1.0) {
                     if (it is ExperienceOrbEntity) {
                         val orbAccessor = it as ExperienceOrbEntityAccessor
-                        val xpPerOrb = orbAccessor.amount
+                        var xpPerOrb = orbAccessor.amount
+                        if (KibeMod.CONFIG.miscellaneousModule.preventXpBonusExploit && it.persistentData.getBoolean(XpShowerBlockEntity.SHOWER_ORB_TAG)) {
+                            val baseXp = it.persistentData.getInt(XpShowerBlockEntity.SHOWER_BASE_XP_TAG)
+                            if (baseXp > 0) {
+                                xpPerOrb = minOf(xpPerOrb, baseXp)
+                            }
+                        }
                         val orbCount = orbAccessor.pickingCount.coerceAtLeast(1)
                         if (xpPerOrb > 0) {
                             val maxAbsorbableXp = entity.tank.space / XpUtils.MB_PER_XP

@@ -3,6 +3,7 @@ package io.github.lucaargolo.kibe.block
 import com.mojang.serialization.MapCodec
 import io.github.lucaargolo.kibe.KibeMod
 import io.github.lucaargolo.kibe.fluid.FluidCompendium
+import io.github.lucaargolo.kibe.mixed.PlayerEntityMixed
 import io.github.lucaargolo.kibe.utils.XpUtils
 import net.minecraft.block.Block
 import net.minecraft.block.BlockState
@@ -51,7 +52,11 @@ class XpDrain(settings: Settings): Block(settings) {
                 )
                 val actualXp = inserted / XpUtils.MB_PER_XP
                 if (actualXp > 0) {
-                    entity.addExperience(-actualXp)
+                    if (KibeMod.CONFIG.miscellaneousModule.preventXpBonusExploit) {
+                        (entity as PlayerEntityMixed).`kibe$addRawExperience`(-actualXp)
+                    } else {
+                        entity.addExperience(-actualXp)
+                    }
                 } else {
                     break
                 }

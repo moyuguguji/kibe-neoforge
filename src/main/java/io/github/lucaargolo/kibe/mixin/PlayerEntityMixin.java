@@ -22,10 +22,15 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.network.packet.s2c.play.ExperienceBarUpdateS2CPacket;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -45,12 +50,57 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEn
         super(type, world);
     }
 
+    @Shadow public int experienceLevel;
+    @Shadow public int totalExperience;
+    @Shadow public float experienceProgress;
+    @Shadow public abstract void addScore(int score);
+    @Shadow public abstract int getNextLevelExperience();
+
     @Unique
     private final List<Pair<ItemStack, Long>> kibe_activeRingsList = new ArrayList<>();
 
     @Override
     public List<Pair<ItemStack, Long>> kibe$getActiveRingsList() {
         return kibe_activeRingsList;
+    }
+
+    @Override
+    public void kibe$addRawExperience(int experience) {
+        if (experience == 0) return;
+        int prevLevel = this.experienceLevel;
+        this.addScore(experience);
+        this.experienceProgress += (float) experience / (float) this.getNextLevelExperience();
+        this.totalExperience = MathHelper.clamp(this.totalExperience + experience, 0, Integer.MAX_VALUE);
+
+        while (this.experienceProgress < 0.0F) {
+            float f = this.experienceProgress * (float) this.getNextLevelExperience();
+            if (this.experienceLevel > 0) {
+                this.experienceLevel = Math.max(0, this.experienceLevel - 1);
+                this.experienceProgress = 1.0F + f / (float) this.getNextLevelExperience();
+            } else {
+                this.experienceLevel = 0;
+                this.experienceProgress = 0.0F;
+                this.totalExperience = 0;
+                break;
+            }
+        }
+
+        while (this.experienceProgress >= 1.0F) {
+            this.experienceProgress = (this.experienceProgress - 1.0F) * (float) this.getNextLevelExperience();
+            this.experienceLevel++;
+            this.experienceProgress /= (float) this.getNextLevelExperience();
+        }
+
+        if (this.experienceLevel > prevLevel && this.experienceLevel % 5 == 0) {
+            float volume = this.experienceLevel > 30 ? 1.0F : (float) this.experienceLevel / 30.0F;
+            this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_PLAYER_LEVELUP, this.getSoundCategory(), volume * 0.75F, 1.0F);
+        }
+
+        if ((Object) this instanceof ServerPlayerEntity serverPlayer) {
+            serverPlayer.networkHandler.send(
+                new ExperienceBarUpdateS2CPacket(this.experienceProgress, this.totalExperience, this.experienceLevel)
+            );
+        }
     }
 
     @Inject(at = @At("TAIL"), method = "eatFood")
